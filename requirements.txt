@@ -1,0 +1,36 @@
+# WEBFORTIFY - Python Dependencies
+# Core Web Framework & APIs
+Flask>=3.0.0
+Werkzeug>=3.0.0
+Flask-Cors>=4.0.0
+python-dotenv>=1.0.0
+
+# Database & ORM
+SQLAlchemy>=2.0.0
+Flask-SQLAlchemy>=3.1.0
+Flask-Migrate>=4.0.0
+psycopg2-binary>=2.9.9
+
+# Real-time WebSockets & Progress Streaming
+Flask-SocketIO>=5.3.6
+python-socketio>=5.11.0
+
+# Security Analysis & Web Inspection
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+urllib3>=2.0.0
+cryptography>=41.0.0
+
+# AI Assistant Integration
+openai>=1.6.0
+
+# Audit-Grade PDF Reporting
+reportlab>=4.0.0
+Pillow>=10.0.0
+
+# Distributed Task Queue & Scheduling
+celery>=5.3.0
+redis>=5.0.0
+
+# Quality Assurance & Testing
+pytest>=8.0.0

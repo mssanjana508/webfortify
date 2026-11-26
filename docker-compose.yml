@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: webfortify-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: webfortify
+      POSTGRES_USER: webfortify_user
+      POSTGRES_PASSWORD: webfortify_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webfortify_user -d webfortify"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Redis Message Broker & In-Memory Store
+  redis:
+    image: redis:7-alpine
+    container_name: webfortify-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 3. WEBFORTIFY Backend (Flask + REST API + SocketIO)
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: webfortify-backend
+    restart: unless-stopped
+    environment:
+      - PORT=5000
+      - FLASK_ENV=production
+      - DATABASE_URL=postgresql://webfortify_user:webfortify_password@postgres:5432/webfortify
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+      - ZAP_API_URL=http://zap:8080
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./reports/generated:/app/reports/generated
+      - ./logs:/app/logs
+
+  # 4. Celery Asynchronous Scan Worker
+  celery_worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: webfortify-celery-worker
+    command: celery -A workers.celery_app.celery_app worker --loglevel=info --concurrency=4
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://webfortify_user:webfortify_password@postgres:5432/webfortify
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+      - ZAP_API_URL=http://zap:8080
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - backend
+      - redis
+    volumes:
+      - ./reports/generated:/app/reports/generated
+
+  # 5. Celery Beat Automated Recurring Scan Scheduler
+  celery_beat:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: webfortify-celery-beat
+    command: celery -A workers.celery_app.celery_app beat --loglevel=info
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://webfortify_user:webfortify_password@postgres:5432/webfortify
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+
+  # 6. OWASP ZAP Daemon (Dynamic Application Security Testing)
+  zap:
+    image: zaproxy/zap-stable:latest
+    container_name: webfortify-zap
+    restart: unless-stopped
+    command: zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true -config api.addrs.addr.name=".*" -config api.addrs.addr.regex=true
+    ports:
+      - "8080:8080"
+
+  # 7. WEBFORTIFY Frontend (React.js + Tailwind CSS SPA)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    container_name: webfortify-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
