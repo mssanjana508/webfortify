@@ -217,7 +217,7 @@ WEBFORTIFY is engineered to run immediately out-of-the-box using the built-in Fl
 
 1. **Navigate to the Project Directory:**
    ```powershell
-   cd C:\Users\sanjana\.gemini\antigravity\scratch\WEBFORTIFY
+   cd C WEBFORTIFY
    ```
 
 2. **Initialize Environment Variables:**
@@ -325,7 +325,7 @@ python -m pytest tests -v
 ## 10. Core User Workflow
 
 1. Open **WEBFORTIFY** landing page at `http://127.0.0.1:5000`.
-2. Register an analyst account or sign in with `admin` / `Admin@12345`.
+2. Register an analyst account or sign in.
 3. Navigate to **Website Scanner** (`/scan`).
 4. Enter an authorized target (e.g. `https://example.com` or `http://testphp.vulnweb.com`).
 5. Choose **Basic Scan** or **Advanced Scan**.
