@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}About WEBFORTIFY GPT{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-info-circle-fill" style="color:var(--accent-cyan);"></i>
+  <span>About WEBFORTIFY GPT Platform</span>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:24px;">
+
+  <!-- Hero Card -->
+  <div class="card" style="background: linear-gradient(135deg, rgba(13, 27, 42, 0.9) 0%, rgba(10, 25, 47, 0.9) 100%); border-color:var(--border-glow); padding:28px 32px;">
+    <div style="display:flex; align-items:center; gap:20px;">
+      <div class="brand-icon" style="width:58px; height:58px; font-size:32px;">
+        <i class="bi bi-shield-shaded"></i>
+      </div>
+      <div>
+        <h2 style="font-size:24px; font-weight:800; color:#fff; margin:0;">
+          WEBFORTIFY <span style="color:var(--accent-cyan);">GPT</span>
+        </h2>
+        <div style="font-size:13px; color:var(--accent-cyan); font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-top:2px;">
+          Your Intelligent Partner in Web Security
+        </div>
+      </div>
+    </div>
+    <p style="font-size:13.5px; color:var(--text-muted); line-height:1.7; margin-top:16px;">
+      WEBFORTIFY GPT is an intelligent, full-stack cybersecurity platform combining automated web vulnerability assessment,
+      OWASP ZAP API integration, strict DNS-level SSRF defense, continuous security monitoring, publication-grade PDF reporting,
+      and an integrated AI assistant (WEBFORTIFY GPT) for contextual risk analysis and step-by-step developer remediation.
+    </p>
+  </div>
+
+  <!-- Key Architecture Modules Grid -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
+    
+    <div class="card">
+      <div class="card-title">
+        <span>Integrated WEBFORTIFY GPT Assistant</span>
+        <i class="bi bi-robot" style="color:var(--accent-cyan);"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        Built-in AI assistant powered by OpenAI API with fallback to an offline cybersecurity knowledge engine. Explains complex CVEs, breaks down threat models, and generates copy-pasteable remediation code for Nginx, Apache, Express, Flask, and Django.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>SSRF & Anti-Abuse Guard</span>
+        <i class="bi bi-shield-fill-check" style="color:var(--accent-cyan);"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        Pre-flight DNS hostname resolution strictly blocking loopback (127.0.0.1, ::1), private RFC1918 subnets (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), and cloud metadata endpoints (169.254.169.254).
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>OWASP ZAP API Integration</span>
+        <i class="bi bi-cpu" style="color:var(--accent-cyan);"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        Seamless integration with the industry-standard OWASP ZAP daemon via REST API. When ZAP is running, alerts and spiders are merged; when offline, WEBFORTIFY seamlessly runs its built-in multi-vector scanning engine.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Continuous Security Monitoring</span>
+        <i class="bi bi-activity" style="color:var(--accent-cyan);"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        Automated background scheduler daemon running recurring daily, weekly, or monthly assessments. Detects regression drifts, resolved vulnerabilities, and sends immediate security alerts when critical risks emerge.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Deterministic Security Scoring</span>
+        <i class="bi bi-calculator" style="color:var(--accent-cyan);"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        Calculates an objective 0–100 security score and letter grade (A+ to F) based on weighted severity deductions: Critical (-25 pts), High (-15 pts), Medium (-8 pts), Low (-3 pts).
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Executive PDF & Data Reporting</span>
+        <i class="bi bi-file-earmark-pdf" style="color:var(--accent-cyan);"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+        ReportLab document compiler creating audit-grade PDF security reports containing executive summaries, statistics matrices, concrete evidence, remediation steps, and JSON/CSV export capabilities.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- OWASP Top 10 Surface Alignment -->
+  <div class="card">
+    <div class="card-title">
+      <span>OWASP Top 10 Coverage Surface</span>
+      <span class="badge badge-low">Evidence-Based</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>OWASP Top 10 Category</th>
+            <th>Vulnerability Types Checked</th>
+            <th>Detection Methodology</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>A01:2021 - Broken Access Control</code></td>
+            <td>Form anti-CSRF token absence, sensitive directory listing, exposed backups</td>
+            <td>HTML form DOM inspection, status code verification</td>
+          </tr>
+          <tr>
+            <td><code>A02:2021 - Cryptographic Failures</code></td>
+            <td>Missing HSTS, deprecated TLS protocols, unencrypted logins, expired SSL</td>
+            <td>TLS socket handshake, certificate issuer parsing</td>
+          </tr>
+          <tr>
+            <td><code>A03:2021 - Injection</code></td>
+            <td>SQL syntax error disclosure, reflected canary parameter reflections (XSS)</td>
+            <td>Safe heuristic probe injection, error string matching</td>
+          </tr>
+          <tr>
+            <td><code>A05:2021 - Security Misconfiguration</code></td>
+            <td>Missing CSP, X-Frame-Options (Clickjacking), X-Content-Type-Options, debug headers</td>
+            <td>Comprehensive HTTP response header evaluation</td>
+          </tr>
+          <tr>
+            <td><code>A07:2021 - Auth Failures</code></td>
+            <td>Insecure session cookies (missing HttpOnly, Secure, SameSite)</td>
+            <td>Set-Cookie header flag inspection</td>
+          </tr>
+          <tr>
+            <td><code>A10:2021 - SSRF</code></td>
+            <td>Server-Side Request Forgery vulnerabilities in target and scanner infrastructure</td>
+            <td>DNS pre-resolution and RFC1918 / 169.254 IP filtering</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

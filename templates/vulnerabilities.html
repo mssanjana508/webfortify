@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Vulnerability Analysis{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-shield-slash-fill" style="color:var(--accent-cyan);"></i>
+  <span>Vulnerability Analysis & Risk Assessment</span>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:20px;">
+
+  <!-- Header & Scan Context Filter Bar -->
+  <div class="card" style="padding:18px 20px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+      <div>
+        <h3 style="font-size:16px; font-weight:700; color:#fff; margin-bottom:4px;">
+          {% if scan %}
+            Findings for Scan <code>{{ scan.id }}</code>
+          {% else %}
+            Consolidated Vulnerability Analysis
+          {% endif %}
+        </h3>
+        <p style="font-size:12px; color:var(--text-muted); margin:0;">
+          {% if scan %}
+            Target: <a href="{{ scan.target_url }}" target="_blank" style="color:var(--accent-cyan);">{{ scan.target_url }}</a> &bull;
+            Score: <b>{{ scan.security_score }}/100 (Grade {{ scan.security_grade }})</b> &bull;
+            Engine: <b>{{ scan.scanner_engine or 'WEBFORTIFY Core' }}</b>
+          {% else %}
+            Evidence-based security findings across your authorized assessments.
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- Scan Selector Dropdown -->
+      {% if user_scans %}
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label style="font-size:12px; color:var(--text-dim);">Filter by Scan:</label>
+        <select class="form-control" style="font-size:12px; padding:4px 8px; max-width:240px;" onchange="location.href='/vulnerabilities?scan_id=' + this.value">
+          <option value="">-- All Scans --</option>
+          {% for s in user_scans %}
+            <option value="{{ s.id }}" {% if selected_scan_id == s.id %}selected{% endif %}>
+              #{{ s.id[-8:] }} ({{ s.target_url | replace('https://','') | replace('http://','') | truncate(20) }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Severity & Classification Filters -->
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-color); align-items:center;">
+      <span style="font-size:12px; color:var(--text-dim); margin-right:4px;">Severity:</span>
+      <a href="/vulnerabilities{% if selected_scan_id %}?scan_id={{ selected_scan_id }}{% endif %}" 
+         class="btn btn-sm {% if not selected_severity %}btn-cyan{% else %}btn-secondary{% endif %}">
+        All Severities
+      </a>
+      <a href="/vulnerabilities?severity=Critical{% if selected_scan_id %}&scan_id={{ selected_scan_id }}{% endif %}" 
+         class="btn btn-sm {% if selected_severity == 'Critical' %}btn-danger{% else %}btn-secondary{% endif %}">
+        Critical
+      </a>
+      <a href="/vulnerabilities?severity=High{% if selected_scan_id %}&scan_id={{ selected_scan_id }}{% endif %}" 
+         class="btn btn-sm {% if selected_severity == 'High' %}btn-cyan{% else %}btn-secondary{% endif %}">
+        High
+      </a>
+      <a href="/vulnerabilities?severity=Medium{% if selected_scan_id %}&scan_id={{ selected_scan_id }}{% endif %}" 
+         class="btn btn-sm {% if selected_severity == 'Medium' %}btn-cyan{% else %}btn-secondary{% endif %}">
+        Medium
+      </a>
+      <a href="/vulnerabilities?severity=Low{% if selected_scan_id %}&scan_id={{ selected_scan_id }}{% endif %}" 
+         class="btn btn-sm {% if selected_severity == 'Low' %}btn-cyan{% else %}btn-secondary{% endif %}">
+        Low
+      </a>
+      <a href="/vulnerabilities?severity=Info{% if selected_scan_id %}&scan_id={{ selected_scan_id }}{% endif %}" 
+         class="btn btn-sm {% if selected_severity == 'Info' %}btn-cyan{% else %}btn-secondary{% endif %}">
+        Informational
+      </a>
+    </div>
+  </div>
+
+  <!-- Findings List -->
+  {% if findings %}
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      {% for f in findings %}
+        <div class="card" style="border-left: 4px solid {% if f.severity == 'Critical' %}var(--sev-critical){% elif f.severity == 'High' %}var(--sev-high){% elif f.severity == 'Medium' %}var(--sev-medium){% elif f.severity == 'Low' %}var(--sev-low){% else %}var(--sev-info){% endif %};">
+          
+          <!-- Finding Top Row -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; gap:12px; flex-wrap:wrap;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                <span class="badge {{ f.severity | badge_color }}">{{ f.severity }}</span>
+                <span class="badge {{ f.finding_type | finding_badge }}">
+                  <i class="bi bi-shield-check"></i> {{ f.finding_type | capitalize if f.finding_type else 'Confirmed' }}
+                </span>
+                <span style="font-size:12px; font-weight:600; color:var(--text-dim); text-transform:uppercase;">
+                  {{ f.category }}
+                </span>
+                {% if f.cwe_id %}
+                  <a href="https://cwe.mitre.org/data/definitions/{{ f.cwe_id | replace('CWE-','') }}.html" target="_blank" rel="noopener noreferrer" style="font-size:11px; background:var(--bg-tertiary); padding:2px 8px; border-radius:4px; color:var(--accent-blue); text-decoration:none;">
+                    {{ f.cwe_id }} <i class="bi bi-box-arrow-up-right" style="font-size:9px;"></i>
+                  </a>
+                {% endif %}
+                {% if f.owasp_category %}
+                  <span style="font-size:11px; background:var(--bg-tertiary); padding:2px 8px; border-radius:4px; color:var(--text-muted);">
+                    {{ f.owasp_category }}
+                  </span>
+                {% endif %}
+              </div>
+              <h4 style="font-size:17px; font-weight:700; color:#ffffff; margin:0;">
+                {{ f.name }}
+              </h4>
+            </div>
+
+            <!-- Action: Ask WEBFORTIFY GPT button -->
+            <div>
+              <a href="/assistant?finding_id={{ f.id }}" class="btn btn-outline-cyan btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
+                <i class="bi bi-robot"></i> Ask WEBFORTIFY GPT
+              </a>
+            </div>
+          </div>
+
+          <!-- Affected Endpoint -->
+          <div style="font-size:12px; margin-bottom:12px; color:var(--text-muted); background:rgba(0,0,0,0.2); padding:6px 10px; border-radius:6px;">
+            <b>Affected URL / Component:</b> 
+            <span style="color:var(--accent-cyan); font-family:var(--font-family-mono); word-break:break-all;">{{ f.affected_url or 'Target Component' }}</span>
+          </div>
+
+          <!-- Description -->
+          <div style="font-size:13px; color:var(--text-main); margin-bottom:14px; line-height:1.6;">
+            {{ f.description }}
+          </div>
+
+          <!-- Technical Evidence Box -->
+          <div style="margin-bottom:14px;">
+            <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">
+              <i class="bi bi-terminal"></i> Technical Evidence & Observations:
+            </div>
+            <pre class="code-block">{{ f.evidence or 'No raw evidence snippet available.' }}</pre>
+          </div>
+
+          <!-- Impact & Solution Grid -->
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; background:var(--bg-tertiary); padding:14px 16px; border-radius:8px; margin-bottom:12px;">
+            <div>
+              <div style="font-size:11px; font-weight:700; color:var(--sev-high); text-transform:uppercase; margin-bottom:4px;">
+                <i class="bi bi-shield-slash"></i> Potential Security Impact
+              </div>
+              <p style="font-size:12px; color:var(--text-muted); margin:0; line-height:1.5;">
+                {{ f.impact or 'Exposure could be leveraged to violate system security boundaries.' }}
+              </p>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; color:var(--sev-low); text-transform:uppercase; margin-bottom:4px;">
+                <i class="bi bi-wrench-adjustable-circle"></i> Recommended Remediation
+              </div>
+              <p style="font-size:12px; color:var(--text-muted); margin:0; line-height:1.5;">
+                {{ f.remediation or 'Implement defensive configurations according to OWASP guidelines.' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Prevention Steps & References -->
+          <div style="font-size:12px; color:var(--text-dim); line-height:1.5; padding-top:8px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <b style="color:var(--text-muted);"><i class="bi bi-shield-check"></i> SDLC Prevention:</b> 
+              <span>{{ f.prevention or 'Incorporate automated security linting and security review in CI/CD pipeline.' }}</span>
+            </div>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="text-align:center; padding:50px 20px;">
+      <i class="bi bi-check-circle" style="font-size:44px; color:var(--sev-low);"></i>
+      <h4 style="margin-top:14px; color:#fff;">No Vulnerabilities Found</h4>
+      <p style="color:var(--text-muted); font-size:13px; max-width:480px; margin:8px auto 16px;">
+        {% if selected_severity %}
+          No findings matching severity filter '{{ selected_severity }}' were identified for this view.
+        {% else %}
+          The scanned application passed defensive checks or no security scans have been initiated yet.
+        {% endif %}
+      </p>
+      <a href="/scan" class="btn btn-cyan btn-sm">
+        <i class="bi bi-radar"></i> Launch New Scan
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} - WEBFORTIFY GPT</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Chart.js for Cybersecurity Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- Navigation Sidebar (9 Core Sections) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-section">
+      <a href="/dashboard" style="display:flex; align-items:center; gap:0.75rem; text-decoration:none;">
+        <div class="brand-icon">
+          <i class="bi bi-shield-shaded"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">WEBFORTIFY <span style="color:var(--accent-cyan);">GPT</span></h1>
+          <div class="brand-subtitle">Intelligent Web Security</div>
+        </div>
+      </a>
+    </div>
+
+    <ul class="nav-menu">
+      <!-- 1. Dashboard -->
+      <li class="nav-item">
+        <a href="/dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <!-- 2. Website Scanner -->
+      <li class="nav-item">
+        <a href="/scan" class="nav-link {% if active_page == 'scan' %}active{% endif %}">
+          <i class="bi bi-radar"></i>
+          <span>Website Scanner</span>
+        </a>
+      </li>
+
+      <!-- 3. Vulnerability Analysis -->
+      <li class="nav-item">
+        <a href="/vulnerabilities" class="nav-link {% if active_page == 'vulnerabilities' %}active{% endif %}">
+          <i class="bi bi-shield-slash-fill"></i>
+          <span>Vulnerability Analysis</span>
+        </a>
+      </li>
+
+      <!-- 4. Security Monitoring -->
+      <li class="nav-item">
+        <a href="/monitoring" class="nav-link {% if active_page == 'monitoring' %}active{% endif %}">
+          <i class="bi bi-activity"></i>
+          <span>Security Monitoring</span>
+          {% if unread_alerts_count > 0 %}
+            <span class="badge badge-critical" style="margin-left:auto; font-size:0.65rem; padding:2px 6px;">{{ unread_alerts_count }}</span>
+          {% endif %}
+        </a>
+      </li>
+
+      <!-- 5. WEBFORTIFY GPT Assistant -->
+      <li class="nav-item">
+        <a href="/assistant" class="nav-link {% if active_page == 'assistant' %}active{% endif %}">
+          <i class="bi bi-robot"></i>
+          <span>WEBFORTIFY GPT</span>
+          <span class="badge badge-info" style="margin-left:auto; font-size:0.65rem; padding:2px 6px;">AI</span>
+        </a>
+      </li>
+
+      <!-- 6. Scan History -->
+      <li class="nav-item">
+        <a href="/history" class="nav-link {% if active_page == 'history' %}active{% endif %}">
+          <i class="bi bi-clock-history"></i>
+          <span>Scan History</span>
+        </a>
+      </li>
+
+      <!-- 7. Reports -->
+      <li class="nav-item">
+        <a href="/reports" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+          <i class="bi bi-file-earmark-pdf-fill"></i>
+          <span>Reports</span>
+        </a>
+      </li>
+
+      <!-- 8. Profile -->
+      <li class="nav-item">
+        <a href="/profile" class="nav-link {% if active_page == 'profile' %}active{% endif %}">
+          <i class="bi bi-person-circle"></i>
+          <span>Profile</span>
+        </a>
+      </li>
+
+      <!-- 9. Logout -->
+      <li class="nav-item" style="margin-top:auto; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">
+        <a href="/logout" class="nav-link" style="color:var(--text-muted);">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>SSRF Guard: <b style="color:var(--accent-cyan);">Strict Enforced</b></span>
+      </div>
+      <div>ZAP &bull; OWASP Top 10 &bull; Heuristics</div>
+      <div style="margin-top:2px;">WEBFORTIFY GPT v2.0</div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    <header class="top-bar">
+      <div class="page-title">
+        <button id="sidebarToggle" class="btn btn-secondary btn-sm mobile-toggle" style="display:none;">
+          <i class="bi bi-list"></i>
+        </button>
+        {% block page_title %}
+          <i class="bi bi-shield-check" style="color:var(--accent-cyan);"></i>
+          <span>WEBFORTIFY Security Console</span>
+        {% endblock %}
+      </div>
+
+      <div class="top-actions">
+        <!-- Quick Scan Button -->
+        <a href="/scan" class="btn btn-cyan btn-sm">
+          <i class="bi bi-radar"></i> Quick Scan
+        </a>
+
+        <!-- Quick Assistant Access -->
+        <a href="/assistant" class="btn btn-secondary btn-sm">
+          <i class="bi bi-robot"></i> Ask GPT
+        </a>
+
+        <!-- Alerts Bell -->
+        <a href="/monitoring" class="top-icon-btn" title="Security Alerts">
+          <i class="bi bi-bell-fill"></i>
+          {% if unread_alerts_count > 0 %}
+            <span class="notification-dot"></span>
+          {% endif %}
+        </a>
+
+        <!-- User Profile Pill -->
+        {% if current_user %}
+        <a href="/profile" class="user-pill" title="Manage Account Profile">
+          <div class="user-avatar">{{ current_user.username[:1].upper() }}</div>
+          <div class="user-meta d-none d-md-block">
+            <span class="user-name">{{ current_user.full_name or current_user.username }}</span>
+            <span class="user-role">{{ current_user.role | replace('_', ' ') | title }}</span>
+          </div>
+        </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content-body">
+      {% if content_override %}
+        {{ content_override | safe }}
+      {% else %}
+        {% block content %}{% endblock %}
+      {% endif %}
+    </main>
+  </div>
+
+</div>
+
+<!-- Common Global Scripts -->
+<script src="/static/js/main.js"></script>
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

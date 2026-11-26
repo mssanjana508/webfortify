@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEBFORTIFY GPT - Your Intelligent Partner in Web Security</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    /* Landing Page Specific Styling */
+    body.landing-body {
+      background-color: #070d18;
+      overflow-x: hidden;
+      color: #e2e8f0;
+      position: relative;
+    }
+    #cyber-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .landing-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .landing-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 3rem;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 17, 32, 0.7);
+      border-bottom: 1px solid rgba(0, 242, 254, 0.12);
+    }
+    .landing-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+    }
+    .landing-shield {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(79, 172, 254, 0.05));
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #00f2fe;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+    }
+    .landing-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 40%, #00f2fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+    .landing-badge {
+      font-size: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 242, 254, 0.15);
+      color: #00f2fe;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .landing-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .btn-nav-login {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .btn-nav-login:hover {
+      color: #00f2fe;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .btn-nav-register {
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      color: #070d18;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.55rem 1.35rem;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+      transition: all 0.2s;
+    }
+    .btn-nav-register:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.5);
+      color: #070d18;
+    }
+    .hero-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      font-size: 0.85rem;
+      color: #00f2fe;
+      margin-bottom: 2rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .hero-headline {
+      font-size: clamp(2.5rem, 5vw, 4.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+      color: #ffffff;
+    }
+    .hero-headline .glow-text {
+      background: linear-gradient(135deg, #00f2fe 10%, #4facfe 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .hero-tagline {
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      font-weight: 500;
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+    }
+    .hero-desc {
+      font-size: 1.1rem;
+      color: #64748b;
+      max-width: 620px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      color: #070d18;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0.85rem 2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+      transition: all 0.25s ease;
+    }
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(0, 242, 254, 0.6);
+      color: #070d18;
+    }
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: #00f2fe;
+    }
+    .feature-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      max-width: 1000px;
+      margin: 3rem auto 2rem;
+      width: 100%;
+      padding: 0 1.5rem;
+    }
+    .feature-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: left;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(0, 242, 254, 0.3);
+      transform: translateY(-2px);
+    }
+    .feature-icon {
+      font-size: 1.5rem;
+      color: #00f2fe;
+      margin-bottom: 0.6rem;
+    }
+    .feature-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 0.25rem;
+    }
+    .feature-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+    .landing-footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.85rem;
+      color: #475569;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+  </style>
+</head>
+<body class="landing-body">
+
+  <!-- Interactive Cyber Matrix / Particle Canvas -->
+  <canvas id="cyber-canvas"></canvas>
+
+  <div class="landing-content">
+    <!-- Navigation Header -->
+    <header class="landing-nav">
+      <a href="/" class="landing-brand">
+        <div class="landing-shield">
+          <i class="bi bi-shield-shaded"></i>
+        </div>
+        <div>
+          <span class="landing-title">WEBFORTIFY<span class="landing-badge">GPT</span></span>
+        </div>
+      </a>
+
+      <div class="landing-nav-links">
+        <a href="/login" class="btn-nav-login"><i class="bi bi-box-arrow-in-right"></i> Sign In</a>
+        <a href="/register" class="btn-nav-register"><i class="bi bi-person-plus-fill"></i> Get Started</a>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="hero-section">
+      <div class="hero-pill">
+        <i class="bi bi-shield-check"></i> Enterprise Web Application Security Platform
+      </div>
+
+      <h1 class="hero-headline">
+        Your Intelligent Partner in <br>
+        <span class="glow-text">Web Application Security</span>
+      </h1>
+
+      <p class="hero-tagline">
+        Detect vulnerabilities. Understand risks. Secure your digital world.
+      </p>
+
+      <p class="hero-desc">
+        WEBFORTIFY GPT combines multi-stage non-destructive vulnerability assessments, OWASP ZAP API integration, SSRF defense, automated continuous monitoring, and an integrated AI cybersecurity assistant for instant remediation guidance.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/register" class="btn-hero-primary">
+          <i class="bi bi-rocket-takeoff-fill"></i> Get Started Free
+        </a>
+        <a href="/login" class="btn-hero-secondary">
+          <i class="bi bi-shield-lock"></i> Platform Login
+        </a>
+      </div>
+
+      <!-- Feature Highlights Strip -->
+      <div class="feature-strip">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-radar"></i></div>
+          <div class="feature-title">Multi-Vector Scanner</div>
+          <div class="feature-text">Basic & Advanced scans covering OWASP Top 10, headers, SSL/TLS, and injection indicators.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-cpu-fill"></i></div>
+          <div class="feature-title">WEBFORTIFY GPT AI</div>
+          <div class="feature-text">Integrated cybersecurity assistant providing contextual risk explanations & code fixes.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-shield-exclamation"></i></div>
+          <div class="feature-title">Strict SSRF Guard</div>
+          <div class="feature-text">DNS resolution barrier blocking localhost, internal RFC1918 subnets, and metadata endpoints.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+          <div class="feature-title">Audit-Grade Reports</div>
+          <div class="feature-text">Publication-ready executive PDF security reports and JSON/CSV export telemetry.</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="landing-footer">
+      WEBFORTIFY GPT &bull; Intelligent Web Application Security Platform &bull; Authorized Testing Only
+    </footer>
+  </div>
+
+  <!-- Animated Cybersecurity Background Canvas Script -->
+  <script>
+    (function() {
+      const canvas = document.getElementById('cyber-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.vx = (Math.random() - 0.5) * 0.7;
+          this.vy = (Math.random() - 0.5) * 0.7;
+          this.radius = Math.random() * 1.6 + 0.8;
+          this.alpha = Math.random() * 0.5 + 0.2;
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          if (this.x < 0) this.x = width;
+          if (this.x > width) this.x = 0;
+          if (this.y < 0) this.y = height;
+          if (this.y > height) this.y = 0;
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0, 242, 254, ${this.alpha})`;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = '#00f2fe';
+          ctx.fill();
+        }
+      }
+
+      const count = Math.min(Math.floor((window.innerWidth * window.innerHeight) / 14000), 75);
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+
+      function drawConnections() {
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(0, 242, 254, ${0.15 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.7;
+              ctx.shadowBlur = 0;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Subtle dark grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+        ctx.lineWidth = 1;
+        const gridSize = 60;
+        for (let x = 0; x < width; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < height; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+        drawConnections();
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>

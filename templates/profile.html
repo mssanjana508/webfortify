@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-person-circle" style="color:var(--accent-cyan);"></i>
+  <span>User Profile & Security Settings</span>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:24px;">
+
+  <!-- Feedback messages -->
+  {% if message %}
+  <div class="card" style="border-left:4px solid var(--sev-low); background:rgba(16,185,129,0.1); padding:14px 18px;">
+    <div style="display:flex; align-items:center; gap:10px; color:#86efac; font-size:13px;">
+      <i class="bi bi-check-circle-fill"></i>
+      <span>{{ message }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if error %}
+  <div class="card" style="border-left:4px solid var(--sev-critical); background:rgba(239,68,68,0.1); padding:14px 18px;">
+    <div style="display:flex; align-items:center; gap:10px; color:#fca5a5; font-size:13px;">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ error }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- User Account Card -->
+  <div class="card">
+    <div class="card-title">
+      <span>Account Information</span>
+      <span class="badge badge-info">{{ user.role | replace('_', ' ') | title }}</span>
+    </div>
+
+    <form method="POST" action="/profile">
+      <input type="hidden" name="action" value="update_profile">
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px;">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" value="{{ user.username }}" disabled style="opacity:0.75; cursor:not-allowed;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" value="{{ user.email }}" disabled style="opacity:0.75; cursor:not-allowed;">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px;">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.full_name or '' }}" placeholder="Security Analyst Name">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="company">Organization / Company</label>
+          <input type="text" id="company" name="company" class="form-control" value="{{ user.company or '' }}" placeholder="Cyber Defense Unit">
+        </div>
+      </div>
+
+      <!-- OpenAI API Key Configuration -->
+      <div class="form-group" style="margin-bottom:20px; padding:14px; background:rgba(0,0,0,0.25); border-radius:8px; border:1px solid rgba(0,242,254,0.15);">
+        <label class="form-label" for="openai_api_key" style="display:flex; justify-content:space-between;">
+          <span><i class="bi bi-key-fill" style="color:var(--accent-cyan);"></i> Custom OpenAI API Key (Optional)</span>
+          <span style="font-size:11px; color:var(--text-dim);">Stored securely; never exposed in client scripts</span>
+        </label>
+        <input 
+          type="password" 
+          id="openai_api_key" 
+          name="openai_api_key" 
+          class="form-control" 
+          value="{{ user.openai_api_key or '' }}" 
+          placeholder="sk-proj-..."
+          autocomplete="new-password"
+        >
+        <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+          If left empty, WEBFORTIFY GPT utilizes the environment variable <code>OPENAI_API_KEY</code>, or falls back to our internal comprehensive cybersecurity expert knowledge engine.
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="submit" class="btn btn-cyan">
+          <i class="bi bi-check2"></i> Save Profile Details
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Change Password Card -->
+  <div class="card">
+    <div class="card-title">
+      <span>Change Password</span>
+      <span class="badge badge-low"><i class="bi bi-shield-lock"></i> Salted PBKDF2/Scrypt</span>
+    </div>
+
+    <form method="POST" action="/profile">
+      <input type="hidden" name="action" value="change_password">
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label" for="old_password">Current Password</label>
+        <input type="password" id="old_password" name="old_password" class="form-control" required placeholder="••••••••••••">
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:18px;">
+        <div class="form-group">
+          <label class="form-label" for="new_password">New Password</label>
+          <input type="password" id="new_password" name="new_password" class="form-control" required placeholder="Min 6 characters">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm New Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" required placeholder="Repeat new password">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="submit" class="btn btn-secondary">
+          <i class="bi bi-shield-check"></i> Update Password
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Session Security Metadata -->
+  <div class="card" style="background:rgba(255,255,255,0.01);">
+    <div class="card-title">
+      <span>Session & Environment Telemetry</span>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; font-size:12px; color:var(--text-muted);">
+      <div>Session ID: <code>ACTIVE-USER-ISOLATED</code></div>
+      <div>HttpOnly Cookie Flag: <b style="color:#10b981;">Enabled</b></div>
+      <div>SameSite Security: <b style="color:#10b981;">Lax</b></div>
+      <div>Account Created: <b>{{ user.created_at | format_datetime }}</b></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

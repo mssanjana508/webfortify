@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-sliders2-vertical" style="color:var(--accent-cyan);"></i>
+  <span>Platform Settings & Scanner Configuration</span>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:800px; margin:0 auto; display:flex; flex-direction:column; gap:24px;">
+
+  <div class="card" style="padding:18px 24px;">
+    <h3 style="font-size:16px; font-weight:700; color:#fff; margin:0;">Scanner Engine Parameters</h3>
+    <p style="font-size:12px; color:var(--text-muted); margin:2px 0 0;">
+      Adjust network latency thresholds, polite rate limits, and security enforcement policies.
+    </p>
+  </div>
+
+  <div class="card">
+    <form id="settingsForm" onsubmit="event.preventDefault(); saveSettings();">
+      
+      <div class="form-group">
+        <label class="form-label" for="settingTimeout">HTTP Request Timeout (Seconds)</label>
+        <input type="number" id="settingTimeout" class="form-control" min="2" max="60" value="{{ settings.timeout or '10' }}">
+        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Maximum wait duration for slow web servers before timing out gracefully.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="settingDelay">Rate Limiting Request Delay (Seconds)</label>
+        <input type="number" step="0.1" id="settingDelay" class="form-control" min="0.1" max="5.0" value="{{ settings.rate_delay or '0.3' }}">
+        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Polite pacing interval inserted between consecutive HTTP requests to avoid overloading targets.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="settingUserAgent">Scanner User-Agent Identifier</label>
+        <input type="text" id="settingUserAgent" class="form-control" value="{{ settings.user_agent or 'WEBFORTIFY-Security-Audit/1.0 (+https://github.com/webfortify/scanner)' }}">
+        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Identifies WEBFORTIFY in web server access logs for transparency and auditing.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">SSRF Protection Policy</label>
+        <div style="background:var(--bg-tertiary); padding:12px; border-radius:8px; border:1px solid var(--border-color);">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <b style="font-size:13px; color:#fff;">Strict SSRF & Private IP Filter</b>
+              <div style="font-size:11px; color:var(--text-muted);">
+                Blocks private RFC1918 subnets (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), loopbacks (127.0.0.1, ::1), and cloud metadata (169.254.169.254).
+              </div>
+            </div>
+            <span class="badge badge-low"><i class="bi bi-shield-lock-fill"></i> ENFORCED</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-color);">
+        <button type="submit" class="btn btn-cyan">
+          <i class="bi bi-floppy"></i> Save Configuration
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="settingsToast" class="card" style="display:none; border-left:4px solid var(--sev-low); background:var(--sev-low-bg);">
+    <div style="display:flex; align-items:center; gap:10px; color:#10b981; font-size:13px; font-weight:600;">
+      <i class="bi bi-check-circle-fill"></i> Settings updated successfully!
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function saveSettings() {
+  const timeout = document.getElementById('settingTimeout').value;
+  const rate_delay = document.getElementById('settingDelay').value;
+  const user_agent = document.getElementById('settingUserAgent').value;
+
+  try {
+    const resp = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timeout, rate_delay, user_agent })
+    });
+    const res = await resp.json();
+    if (res.success) {
+      const toast = document.getElementById('settingsToast');
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+  } catch (err) {
+    alert("Error updating settings: " + err);
+  }
+}
+</script>
+{% endblock %}

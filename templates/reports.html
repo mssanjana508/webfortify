@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Security Reports{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-file-earmark-pdf-fill" style="color:var(--accent-cyan);"></i>
+  <span>Vulnerability Assessment Reports Hub</span>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:24px;">
+
+  <!-- Header Banner -->
+  <div class="card" style="padding:18px 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h3 style="font-size:16px; font-weight:700; color:#fff; margin:0;">Security Assessment Reports Center</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin:2px 0 0;">
+          Generate, preview, and download formal executive PDF security reports and export assessment datasets in JSON and CSV formats.
+        </p>
+      </div>
+      <div>
+        <a href="/scan" class="btn btn-cyan btn-sm">
+          <i class="bi bi-radar"></i> Run New Assessment
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Report Viewer (If requested via ?view_scan=...) -->
+  {% if view_scan %}
+  <div class="card" style="border: 1px solid var(--accent-cyan); background: rgba(10, 17, 32, 0.9);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:14px; margin-bottom:16px;">
+      <div>
+        <span class="badge badge-low"><i class="bi bi-file-earmark-text"></i> Interactive Report View</span>
+        <h4 style="font-size:18px; font-weight:800; color:#fff; margin:6px 0 2px;">
+          Security Report for {{ view_scan.target_url }}
+        </h4>
+        <span style="font-size:12px; color:var(--text-muted);">
+          Scan ID: <code>{{ view_scan.id }}</code> &bull; Audited on {{ view_scan.started_at | format_datetime }} &bull; Engine: {{ view_scan.scanner_engine }}
+        </span>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <a href="/api/report/{{ view_scan.id }}/pdf" class="btn btn-cyan btn-sm">
+          <i class="bi bi-file-earmark-pdf"></i> Download PDF
+        </a>
+        <a href="/api/report/{{ view_scan.id }}/json" class="btn btn-secondary btn-sm">
+          <i class="bi bi-filetype-json"></i> JSON
+        </a>
+        <a href="/api/report/{{ view_scan.id }}/csv" class="btn btn-secondary btn-sm">
+          <i class="bi bi-filetype-csv"></i> CSV
+        </a>
+        <a href="/reports" class="btn btn-secondary btn-sm" title="Close Preview">
+          <i class="bi bi-x-lg"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Executive Summary Snippet -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:18px;">
+      <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+        <span style="font-size:11px; color:var(--text-dim);">Security Score</span>
+        <div style="font-size:22px; font-weight:800; color:#fff;">{{ view_scan.security_score }}/100</div>
+        <span class="score-grade grade-a" style="font-size:11px;">Grade {{ view_scan.security_grade }}</span>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+        <span style="font-size:11px; color:var(--text-dim);">Total Findings</span>
+        <div style="font-size:22px; font-weight:800; color:#fff;">{{ view_scan.total_findings }}</div>
+        <span style="font-size:11px; color:var(--text-muted);">{{ view_scan.critical_count }} Crit &bull; {{ view_scan.high_count }} High</span>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+        <span style="font-size:11px; color:var(--text-dim);">Duration</span>
+        <div style="font-size:22px; font-weight:800; color:#fff;">{{ view_scan.scan_duration }}s</div>
+        <span style="font-size:11px; color:var(--text-muted);">Non-destructive</span>
+      </div>
+    </div>
+
+    <!-- Findings in this Report -->
+    <h5 style="font-size:14px; font-weight:700; color:#fff; margin-bottom:10px;">Identified Findings Breakdown:</h5>
+    <div style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto;">
+      {% for f in view_findings %}
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border-left:3px solid {% if f.severity == 'Critical' %}var(--sev-critical){% elif f.severity == 'High' %}var(--sev-high){% elif f.severity == 'Medium' %}var(--sev-medium){% else %}var(--sev-low){% endif %}; padding:8px 12px; border-radius:6px; font-size:12px;">
+          <div>
+            <b style="color:#fff;">{{ f.name }}</b>
+            <div style="font-size:11px; color:var(--text-dim);">{{ f.affected_url }} &bull; {{ f.category }} ({{ f.cwe_id }})</div>
+          </div>
+          <span class="badge {{ f.severity | badge_color }}">{{ f.severity }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Reports Table -->
+  <div class="card">
+    <div class="card-title">
+      <span>Assessment Scans & Generated Reports</span>
+      <span style="font-size:12px; color:var(--text-dim);">Publication-ready executive summaries</span>
+    </div>
+
+    {% if scans %}
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Scan ID</th>
+              <th>Target Website</th>
+              <th>Profile</th>
+              <th>Security Score</th>
+              <th>Findings</th>
+              <th>Execution Date</th>
+              <th>Report Actions & Exports</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in scans %}
+              <tr>
+                <td><code>{{ scan.id }}</code></td>
+                <td>
+                  <a href="{{ scan.target_url }}" target="_blank" style="color:var(--accent-cyan); text-decoration:none; font-weight:600;">
+                    {{ scan.target_url }}
+                  </a>
+                </td>
+                <td><span class="badge badge-secondary" style="text-transform:capitalize;">{{ scan.scan_mode or 'basic' }}</span></td>
+                <td>
+                  <span style="font-weight:700;">{{ scan.security_score }}/100</span>
+                  <span class="score-grade {% if scan.security_score >= 85 %}grade-a{% elif scan.security_score >= 70 %}grade-b{% else %}grade-c{% endif %}" style="font-size:11px; padding:1px 6px;">
+                    {{ scan.security_grade }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge {% if scan.total_findings > 0 %}badge-high{% else %}badge-low{% endif %}">
+                    {{ scan.total_findings }} Finding(s)
+                  </span>
+                </td>
+                <td style="color:var(--text-dim); font-size:12px;">{{ scan.started_at | format_datetime }}</td>
+                <td>
+                  {% if scan.status == 'completed' %}
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <a href="/reports?view_scan={{ scan.id }}" class="btn btn-secondary btn-sm" title="View Report Online">
+                        <i class="bi bi-eye"></i> View
+                      </a>
+                      <a href="/api/report/{{ scan.id }}/pdf" class="btn btn-cyan btn-sm" title="Download PDF Report">
+                        <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+                      </a>
+                      <a href="/api/report/{{ scan.id }}/json" class="btn btn-outline-cyan btn-sm" title="Export JSON">
+                        JSON
+                      </a>
+                      <a href="/api/report/{{ scan.id }}/csv" class="btn btn-outline-cyan btn-sm" title="Export CSV">
+                        CSV
+                      </a>
+                    </div>
+                  {% else %}
+                    <span style="font-size:12px; color:var(--text-dim);">Scan {{ scan.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="text-align:center; padding:50px 20px;">
+        <i class="bi bi-file-earmark-pdf" style="font-size:40px; color:var(--text-dim);"></i>
+        <h4 style="margin-top:14px; color:#fff;">No Generated Reports</h4>
+        <p style="color:var(--text-muted); font-size:13px; max-width:440px; margin:8px auto 16px;">
+          Execute a security audit to generate and download comprehensive assessment PDF documentation.
+        </p>
+        <a href="/scan" class="btn btn-cyan btn-sm"><i class="bi bi-radar"></i> Start New Scan</a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Security Analytics{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-pie-chart-fill" style="color:var(--accent-cyan);"></i>
+  <span>Vulnerability Intelligence & Security Analytics</span>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:24px;">
+
+  <!-- Page Header -->
+  <div class="card" style="padding:18px 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h3 style="font-size:16px; font-weight:700; color:#fff; margin:0;">Telemetry & Vulnerability Metrics</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin:2px 0 0;">
+          Dynamic visual telemetry mapped across all historical vulnerability assessments and target categories.
+        </p>
+      </div>
+      <button onclick="refreshAnalytics()" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-clockwise"></i> Refresh Charts
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 1: Severity Distribution & Category Breakdown -->
+  <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:20px;">
+    
+    <div class="card">
+      <div class="card-title">
+        <span>Vulnerabilities by Severity</span>
+        <i class="bi bi-pie-chart" style="color:var(--accent-cyan);"></i>
+      </div>
+      <div style="height:280px; position:relative;">
+        <canvas id="analyticsSeverityChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Vulnerabilities by Category</span>
+        <i class="bi bi-bar-chart-steps" style="color:var(--accent-cyan);"></i>
+      </div>
+      <div style="height:280px; position:relative;">
+        <canvas id="analyticsCategoryChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Security Score & Findings Over Time -->
+  <div class="card">
+    <div class="card-title">
+      <span>Historical Security Score Progression & Findings Count</span>
+      <i class="bi bi-activity" style="color:var(--accent-cyan);"></i>
+    </div>
+    <div style="height:300px; position:relative;">
+      <canvas id="analyticsTimelineChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Methodology Matrix -->
+  <div class="card">
+    <div class="card-title">
+      <span>OWASP Top 10 Assessment Mapping Matrix</span>
+      <span class="badge badge-low">Automated Defensive Rules</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>OWASP Top 10 Category</th>
+            <th>WEBFORTIFY Detection Module</th>
+            <th>Methodology & Probing Profile</th>
+            <th>Default Severity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>A01:2021-Broken Access Control</code></td>
+            <td>CSRF Form Inspector & CORS Evaluator</td>
+            <td>HTML form state-change analysis, wildcard CORS header review</td>
+            <td><span class="badge badge-high">High</span></td>
+          </tr>
+          <tr>
+            <td><code>A02:2021-Cryptographic Failures</code></td>
+            <td>SSL/TLS Protocol & Cipher Auditor</td>
+            <td>Direct TLS handshake, certificate expiration calculation, cleartext flags</td>
+            <td><span class="badge badge-high">High / Critical</span></td>
+          </tr>
+          <tr>
+            <td><code>A03:2021-Injection</code></td>
+            <td>SQLi Syntax & XSS Reflection Probers</td>
+            <td>Harmless benign syntax probes & canary string reflection check</td>
+            <td><span class="badge badge-critical">Critical / High</span></td>
+          </tr>
+          <tr>
+            <td><code>A05:2021-Security Misconfiguration</code></td>
+            <td>Defensive Header & Cookie Auditor</td>
+            <td>Evaluation of HSTS, CSP, X-Frame-Options, HttpOnly, SameSite, robots.txt</td>
+            <td><span class="badge badge-medium">Medium</span></td>
+          </tr>
+          <tr>
+            <td><code>A07:2021-Auth Failures</code></td>
+            <td>Authentication Surface Inspector</td>
+            <td>Passively detects unencrypted password forms and basic auth challenges</td>
+            <td><span class="badge badge-critical">Critical</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/analytics.js"></script>
+{% endblock %}

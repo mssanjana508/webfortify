@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Website Scanner{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-radar" style="color:var(--accent-cyan);"></i>
+  <span>Automated Security Scanner</span>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:920px; margin:0 auto; display:flex; flex-direction:column; gap:24px;">
+
+  <!-- OWASP ZAP & Scanner Engine Telemetry Banner -->
+  <div class="card" style="border-left: 4px solid var(--accent-cyan); background-color: rgba(0, 242, 254, 0.03);">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <i class="bi bi-shield-check" style="font-size:24px; color:var(--accent-cyan);"></i>
+        <div>
+          <h4 style="font-size:14px; font-weight:700; color:#fff; margin-bottom:2px;">Scanner Engine Status</h4>
+          <p style="font-size:12px; color:var(--text-muted); margin:0;">
+            Multi-stage passive and heuristic assessment engine aligned with OWASP Top 10 standards.
+          </p>
+        </div>
+      </div>
+      <div>
+        {% if zap_online %}
+          <span class="badge badge-low" style="font-size:11px; padding:4px 10px;">
+            <i class="bi bi-check-circle-fill"></i> OWASP ZAP API Connected (v{{ zap_version or 'Active' }})
+          </span>
+        {% else %}
+          <span class="badge badge-info" style="font-size:11px; padding:4px 10px;">
+            <i class="bi bi-cpu"></i> WEBFORTIFY Built-in Core Engine Active
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Configuration Card -->
+  <div class="card" id="scanConfigCard">
+    <div class="card-title">
+      <span>Target Website Specification</span>
+      <span class="badge badge-low"><i class="bi bi-shield-lock-fill"></i> SSRF Protection Enforced</span>
+    </div>
+
+    <form id="scanForm" onsubmit="event.preventDefault(); startScan();">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label" for="targetUrl">Target Website URL <span style="color:var(--sev-critical);">*</span></label>
+        <div style="display:flex; gap:10px;">
+          <input 
+            type="text" 
+            id="targetUrl" 
+            class="form-control" 
+            placeholder="https://example.com or http://testphp.vulnweb.com"
+            required
+            autocomplete="off"
+            style="font-size:14px;"
+          />
+          <button type="submit" id="startScanBtn" class="btn btn-cyan" style="white-space:nowrap; min-width:180px;">
+            <i class="bi bi-play-circle-fill"></i> START SECURITY SCAN
+          </button>
+        </div>
+        <div style="font-size:11px; color:var(--text-dim); margin-top:6px;">
+          Enter an authorized web URL. Localhost, RFC1918 subnets, and cloud metadata (169.254.169.254) are strictly blocked.
+        </div>
+      </div>
+
+      <!-- Scan Mode & Settings Grid -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-color);">
+        <div>
+          <label class="form-label">Scan Profile</label>
+          <div style="display:flex; gap:16px; margin-top:6px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#cbd5e1;">
+              <input type="radio" name="scanProfile" value="basic" checked style="accent-color:var(--accent-cyan);">
+              <span><b>Basic Scan</b> (Headers, SSL, Cookies, Robots)</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#cbd5e1;">
+              <input type="radio" name="scanProfile" value="advanced" style="accent-color:var(--accent-cyan);">
+              <span><b>Advanced Scan</b> (Forms, CSRF, SQLi/XSS Probes, ZAP)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">SSRF Protection Filter</label>
+          <input type="text" class="form-control" value="Strict Enforced (Blocks 127.0.0.1, RFC1918, Cloud Metadata)" disabled style="opacity:0.75; cursor:not-allowed; font-size:12px;">
+        </div>
+      </div>
+
+      <!-- Authorization Mandatory Checkbox -->
+      <div style="margin-top:16px; padding:12px; background:rgba(0,0,0,0.25); border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:12.5px; color:#cbd5e1;">
+          <input type="checkbox" id="authConfirmCheckbox" required checked style="accent-color:var(--accent-cyan); width:16px; height:16px;">
+          <span>
+            <b>Target Authorization Confirmation:</b> I confirm that I own this website or have explicit written permission from the owner to test and assess it for security vulnerabilities.
+          </span>
+        </label>
+      </div>
+    </form>
+  </div>
+
+  <!-- Live Scan Progress Monitor Card (Hidden Initially) -->
+  <div class="card" id="scanMonitorCard" style="display:none; border-color:var(--border-glow);">
+    <div class="card-title">
+      <span style="display:flex; align-items:center; gap:8px;">
+        <span class="status-dot"></span>
+        <span id="scanStatusTitle">Scan In Progress</span>
+      </span>
+      <div style="display:flex; gap:8px;">
+        <span class="badge badge-info" id="liveScanId">SCAN-ID</span>
+        <button id="cancelScanBtn" class="btn btn-danger btn-sm" onclick="cancelCurrentScan()">
+          <i class="bi bi-stop-circle"></i> Cancel Scan
+        </button>
+      </div>
+    </div>
+
+    <!-- Target Label -->
+    <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+      Target: <b id="monitorTargetUrl" style="color:var(--accent-cyan);">-</b> &bull; Mode: <span id="monitorScanMode" style="text-transform:capitalize;">Basic</span>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar-fill" id="progressBarFill" style="width:0%;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px; color:var(--text-dim);">
+      <span id="currentStageText">Initializing security modules...</span>
+      <span id="progressPercentageText">0%</span>
+    </div>
+
+    <!-- Execution Stages Tracker -->
+    <div class="stage-tracker" id="stageTracker">
+      <div class="stage-step" id="stage-1"><i class="bi bi-circle"></i> 1. Target URL Validation & DNS SSRF Check</div>
+      <div class="stage-step" id="stage-2"><i class="bi bi-circle"></i> 2. Initial HTTP Connectivity & Handshake</div>
+      <div class="stage-step" id="stage-3"><i class="bi bi-circle"></i> 3. Security Headers & Cookie Flags Audit</div>
+      <div class="stage-step" id="stage-4"><i class="bi bi-circle"></i> 4. SSL/TLS Certificate & Cipher Inspection</div>
+      <div class="stage-step" id="stage-5"><i class="bi bi-circle"></i> 5. Sensitive Endpoints & robots.txt Probing</div>
+      <div class="stage-step" id="stage-6"><i class="bi bi-circle"></i> 6. Anti-CSRF & Authentication Verification</div>
+      <div class="stage-step" id="stage-7"><i class="bi bi-circle"></i> 7. Benign Parameter Reflection & Injection Heuristics</div>
+      <div class="stage-step" id="stage-8"><i class="bi bi-circle"></i> 8. Final Scoring, PDF Compilation & Persistence</div>
+    </div>
+
+    <!-- Live Findings Stream -->
+    <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-color);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:13px; font-weight:700; color:var(--text-muted);">
+          Findings Discovered: <span id="liveFindingsCount" style="color:#fff;">0</span>
+        </span>
+      </div>
+      <div id="liveFindingsList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+        <!-- Injected via scanner.js -->
+      </div>
+    </div>
+
+    <!-- Post-Scan Actions (Shown upon completion) -->
+    <div id="scanCompletedActions" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-color); text-align:center;">
+      <div style="font-size:15px; font-weight:700; color:#10b981; margin-bottom:12px;">
+        <i class="bi bi-check-circle-fill"></i> Security Assessment Successfully Completed!
+      </div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a id="viewFindingsBtn" href="#" class="btn btn-cyan">
+          <i class="bi bi-shield-slash"></i> View Vulnerability Analysis
+        </a>
+        <a id="askGptBtn" href="#" class="btn btn-secondary">
+          <i class="bi bi-robot"></i> Ask WEBFORTIFY GPT
+        </a>
+        <a id="downloadPdfBtn" href="#" class="btn btn-outline-cyan">
+          <i class="bi bi-file-earmark-pdf"></i> Download PDF Report
+        </a>
+        <button onclick="resetScanForm()" class="btn btn-secondary">
+          <i class="bi bi-arrow-repeat"></i> Scan Another Target
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Error Alert Container -->
+  <div id="scanErrorAlert" class="card" style="display:none; border-left:4px solid var(--sev-critical); background-color:var(--sev-critical-bg);">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <i class="bi bi-exclamation-octagon-fill" style="font-size:20px; color:var(--sev-critical);"></i>
+        <div>
+          <b style="color:#fff; font-size:13px;">Target Security / SSRF Error</b>
+          <div id="scanErrorMsg" style="color:var(--sev-critical); font-size:12px;">Validation failed.</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('scanErrorAlert').style.display='none';">Dismiss</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/scanner.js"></script>
+{% endblock %}

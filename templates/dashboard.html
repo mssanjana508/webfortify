@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}
+  <i class="bi bi-grid-1x2-fill" style="color:var(--accent-cyan);"></i>
+  <span>Security Operations Dashboard</span>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:24px;">
+
+  <!-- Row 1: Key Metric Highlights -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:18px;">
+    
+    <!-- Scans Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Total Security Scans</span>
+        <i class="bi bi-radar" style="color:var(--accent-cyan); font-size:18px;"></i>
+      </div>
+      <div class="metric-value" id="stat-total-scans">{{ stats.total_scans }}</div>
+      <div class="metric-sub">{{ stats.completed_scans }} Completed &bull; {{ stats.failed_scans }} Failed</div>
+    </div>
+
+    <!-- Security Score Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Avg Security Score</span>
+        <i class="bi bi-speedometer2" style="color:var(--accent-cyan); font-size:18px;"></i>
+      </div>
+      <div class="score-display">
+        <span class="metric-value" id="stat-avg-score">{{ stats.average_security_score }}</span>
+        <span class="score-grade {% if stats.average_security_score >= 85 %}grade-a{% elif stats.average_security_score >= 70 %}grade-b{% elif stats.average_security_score >= 55 %}grade-c{% else %}grade-f{% endif %}">
+          {% if stats.average_security_score >= 90 %}A+{% elif stats.average_security_score >= 80 %}A{% elif stats.average_security_score >= 70 %}B{% elif stats.average_security_score >= 60 %}C{% else %}F{% endif %}
+        </span>
+      </div>
+      <div class="metric-sub">Defensive posture baseline</div>
+    </div>
+
+    <!-- Total Findings Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Vulnerabilities Identified</span>
+        <i class="bi bi-bug-fill" style="color:var(--sev-high); font-size:18px;"></i>
+      </div>
+      <div class="metric-value" id="stat-total-findings">{{ stats.vulnerabilities.total }}</div>
+      <div class="metric-sub">{{ stats.vulnerabilities.critical }} Critical &bull; {{ stats.vulnerabilities.high }} High</div>
+    </div>
+
+    <!-- Quick Scan Launch Card -->
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-color:var(--border-glow);">
+      <div class="card-title">
+        <span>Quick Scan</span>
+        <i class="bi bi-shield-plus" style="color:var(--accent-cyan); font-size:18px;"></i>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Launch a new automated security audit on any authorized web URL.</p>
+      <a href="/scan" class="btn btn-cyan btn-sm" style="width:100%;">
+        <i class="bi bi-play-circle-fill"></i> New Security Audit
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Severity Metrics Breakdown -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px;">
+    <div class="card" style="border-left: 4px solid var(--sev-critical);">
+      <div class="card-title"><span>Critical</span><span class="badge badge-critical">P1</span></div>
+      <div class="metric-value" style="color:var(--sev-critical);">{{ stats.vulnerabilities.critical }}</div>
+      <div class="metric-sub">-25 pts / finding</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--sev-high);">
+      <div class="card-title"><span>High Risk</span><span class="badge badge-high">P2</span></div>
+      <div class="metric-value" style="color:var(--sev-high);">{{ stats.vulnerabilities.high }}</div>
+      <div class="metric-sub">-15 pts / finding</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--sev-medium);">
+      <div class="card-title"><span>Medium Risk</span><span class="badge badge-medium">P3</span></div>
+      <div class="metric-value" style="color:var(--sev-medium);">{{ stats.vulnerabilities.medium }}</div>
+      <div class="metric-sub">-8 pts / finding</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--sev-low);">
+      <div class="card-title"><span>Low Risk</span><span class="badge badge-low">P4</span></div>
+      <div class="metric-value" style="color:var(--sev-low);">{{ stats.vulnerabilities.low }}</div>
+      <div class="metric-sub">-3 pts / finding</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--sev-info);">
+      <div class="card-title"><span>Informational</span><span class="badge badge-info">P5</span></div>
+      <div class="metric-value" style="color:var(--sev-info);">{{ stats.vulnerabilities.info }}</div>
+      <div class="metric-sub">0 pts (Advisory)</div>
+    </div>
+  </div>
+
+  <!-- Row 3: Visual Analytics Charts -->
+  <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:18px;">
+    
+    <!-- Doughnut Severity Distribution -->
+    <div class="card">
+      <div class="card-title">
+        <span>Vulnerability Distribution</span>
+        <i class="bi bi-pie-chart" style="color:var(--accent-cyan);"></i>
+      </div>
+      <div style="height:260px; position:relative;">
+        <canvas id="severityDonutChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Timeline / Score Trend Chart -->
+    <div class="card">
+      <div class="card-title">
+        <span>Recent Audit Performance & Findings</span>
+        <i class="bi bi-graph-up-arrow" style="color:var(--accent-cyan);"></i>
+      </div>
+      <div style="height:260px; position:relative;">
+        <canvas id="scanTimelineChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 4: Recent Scanning Activities Table -->
+  <div class="card">
+    <div class="card-title">
+      <span>Recent Scanning Activities</span>
+      <a href="/history" class="btn btn-outline-cyan btn-sm">View All History</a>
+    </div>
+
+    {% if stats.recent_scans %}
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Scan ID</th>
+              <th>Target Website</th>
+              <th>Status</th>
+              <th>Security Score</th>
+              <th>Grade</th>
+              <th>Findings</th>
+              <th>Started At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in stats.recent_scans %}
+              <tr>
+                <td><code>{{ scan.id }}</code></td>
+                <td><a href="{{ scan.target_url }}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan); text-decoration:none;">{{ scan.target_url }}</a></td>
+                <td>
+                  {% if scan.status == 'completed' %}
+                    <span class="badge badge-low"><i class="bi bi-check2-circle"></i> Completed</span>
+                  {% elif scan.status == 'failed' %}
+                    <span class="badge badge-critical"><i class="bi bi-x-circle"></i> Failed</span>
+                  {% elif scan.status == 'scanning' %}
+                    <span class="badge badge-info"><i class="bi bi-arrow-repeat"></i> Scanning</span>
+                  {% else %}
+                    <span class="badge badge-medium">{{ scan.status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <b style="font-size:15px;">{{ scan.security_score }}/100</b>
+                </td>
+                <td>
+                  <span class="score-grade {% if scan.security_score >= 85 %}grade-a{% elif scan.security_score >= 70 %}grade-b{% elif scan.security_score >= 55 %}grade-c{% else %}grade-f{% endif %}">
+                    {{ scan.security_grade }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge {% if scan.total_findings > 5 %}badge-high{% elif scan.total_findings > 0 %}badge-medium{% else %}badge-low{% endif %}">
+                    {{ scan.total_findings }} Issue(s)
+                  </span>
+                </td>
+                <td>{{ scan.started_at | format_datetime }}</td>
+                <td>
+                  <div style="display:flex; gap:6px;">
+                    <a href="/vulnerabilities?scan_id={{ scan.id }}" class="btn btn-secondary btn-sm" title="Inspect Findings">
+                      <i class="bi bi-eye"></i> View
+                    </a>
+                    <a href="/api/report/{{ scan.id }}/pdf" class="btn btn-outline-cyan btn-sm" title="Download PDF Report">
+                      <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="text-align:center; padding:40px 20px;">
+        <i class="bi bi-shield-slash" style="font-size:42px; color:var(--text-dim);"></i>
+        <h4 style="margin-top:14px; color:var(--text-main);">No Security Audits Executed Yet</h4>
+        <p style="color:var(--text-muted); font-size:13px; max-width:480px; margin:8px auto 16px;">
+          Your platform is initialized. Initiate an automated vulnerability assessment against an authorized target to populate this dashboard with live telemetry.
+        </p>
+        <a href="/scan" class="btn btn-cyan btn-sm">
+          <i class="bi bi-play-fill"></i> Launch First Security Scan
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
