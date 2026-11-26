@@ -1,0 +1,15 @@
+"""
+WEBFORTIFY - Modular Backend Application Package
+Exposes core security assessment, scanning, AI assistance, reporting, and monitoring subsystems.
+"""
+import sys
+import os
+
+# Ensure project root is in python path
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from app import create_app
+
+__all__ = ["create_app"]
